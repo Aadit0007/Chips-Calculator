@@ -1,0 +1,74 @@
+import tkinter as tk
+from tkinter import ttk
+
+# Chip values
+CHIP_VALUES = {10: "Yellow", 20: "Green", 50: "Blue", 100: "Red"}
+
+class CashCounterApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Cash Counter")
+        self.root.geometry("400x450")
+        self.root.configure(bg="#2e2e2e")
+        self.root.resizable(False, False)
+
+        # Initialize counts
+        self.chip_counts = {10: 0, 20: 0, 50: 0, 100: 0}
+
+        # Dropdown frame
+        dropdown_frame = tk.Frame(root, bg="#2e2e2e")
+        dropdown_frame.pack(pady=20)
+
+        self.combo_vars = {}
+        options = [str(i) for i in range(0, 101)]  # 0 to 100
+
+        for value in [10, 20, 50, 100]:
+            frame = tk.Frame(dropdown_frame, bg="#2e2e2e")
+            frame.pack(pady=5, fill="x", padx=20)
+
+            label = tk.Label(frame, text=f"{CHIP_VALUES[value]} ({value})", fg="white", bg="#2e2e2e", font=("Arial", 14))
+            label.pack(side="left")
+
+            var = tk.StringVar(value="0")
+            combo = ttk.Combobox(frame, textvariable=var, values=options, width=5, font=("Arial", 12))
+            combo.pack(side="right")
+            combo.bind("<<ComboboxSelected>>", lambda e, val=value: self.update_result())
+
+            self.combo_vars[value] = var
+
+        # Clear button
+        clear_btn = tk.Button(root, text="Clear", command=self.clear_all, bg="#ff4d4d", fg="white", font=("Arial", 14), width=10)
+        clear_btn.pack(pady=10)
+
+        # Result / breakdown display
+        self.result_box = tk.Text(root, height=10, state="disabled", font=("Arial", 14), bg="#1e1e1e", fg="white")
+        self.result_box.pack(padx=20, pady=10, fill="both")
+
+        self.update_result()
+
+    def update_result(self):
+        for value, var in self.combo_vars.items():
+            try:
+                self.chip_counts[value] = int(var.get())
+            except ValueError:
+                self.chip_counts[value] = 0
+
+        total_cash = sum(value * count for value, count in self.chip_counts.items())
+
+        self.result_box.config(state="normal")
+        self.result_box.delete("1.0", tk.END)
+        self.result_box.insert(tk.END, f"Total Cash: {total_cash}\n\n")
+        for value, count in self.chip_counts.items():
+            if count > 0:
+                self.result_box.insert(tk.END, f"{CHIP_VALUES[value]} ({value}): {count} x {value} = {count*value}\n")
+        self.result_box.config(state="disabled")
+
+    def clear_all(self):
+        for var in self.combo_vars.values():
+            var.set("0")
+        self.update_result()
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = CashCounterApp(root)
+    root.mainloop()
